@@ -115,6 +115,13 @@ export async function* runAgent(opts: { goal: string; ctx: AgentContext; foods: 
             };
           }
         }
+        // Verifier: the plan's numbers are worked out by code. If the suggested meal is well over the carb goal, send it back once.
+        if (dinner && dinner.nutrition.carbs > opts.ctx.profile.meal_carb_target * 1.2 && retries < 2) {
+          retries++;
+          yield { type: "retry", reason: `The suggested meal has ${dinner.nutrition.carbs} g of carbs, above the ${opts.ctx.profile.meal_carb_target} g goal. Asking the agent to revise it.` };
+          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify({ error: `Checked by code: your suggested meal has ${dinner.nutrition.carbs} g carbs, over the ${opts.ctx.profile.meal_carb_target} g per-meal goal. Use calc_meal to build a lighter meal within the goal, then call final_answer again.` }) });
+          continue;
+        }
         const usedEstimates = foods.some((f) => f.id.startsWith("est_"));
         yield { type: "final", answer: { headline, review, dinner, nextSteps, usedEstimates, usedSampleReadings: opts.ctx.sampleReadings && opts.ctx.readings.length > 0, safetyNote: hasDosingAdvice(opts.goal) ? SAFETY_NOTE : null }, steps: step };
         return;

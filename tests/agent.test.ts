@@ -122,3 +122,16 @@ test("agent: a question about medicine gets a fixed note added by code", async (
   const ev2 = await collect(runAgent({ goal: "Check my lunch of dal and roti", ctx: ctx(), foods, llm }));
   assert.equal((ev2.at(-1) as Extract<AgentEvent, { type: "final" }>).answer.safetyNote, null);
 });
+
+test("agent: a suggested meal far over the carb goal is sent back once, then accepted when lighter", async () => {
+  const heavy = { name: "Heavy", why: "x", items: [{ food_id: "white_rice", count: 3 }] }; // 120 g carbs
+  const light = { name: "Light", why: "x", items: [{ food_id: "roti", count: 2 }, { food_id: "dal", count: 1 }] }; // 45 g
+  const llm = script([
+    [{ name: "final_answer", args: { headline: "Ok", review: "Plan below.", next_steps: [], dinner_plan: heavy } }],
+    [{ name: "final_answer", args: { headline: "Ok", review: "Plan below.", next_steps: [], dinner_plan: light } }],
+  ]);
+  const ev = await collect(runAgent({ goal: "Plan my dinner please", ctx: ctx(), foods, llm }));
+  assert.equal(ev.some((e) => e.type === "retry"), true);
+  const fin = ev.at(-1) as Extract<AgentEvent, { type: "final" }>;
+  assert.equal(fin.answer.dinner?.nutrition.carbs, 45);
+});
