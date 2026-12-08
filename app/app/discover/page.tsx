@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 
 const LIVE = [
+  { href: "/app/agent", icon: "🤖", pro: true, title: "Saathi Agent", body: "An AI agent that works on its own: looks up your dishes, checks them against your goals, and plans your next meal, showing every step." },
   { href: "/app/recipes", icon: "🍲", title: "My dishes", body: "Cook by feel? List your ingredients once and get nutrition for one serving of your own recipe." },
   { href: "/app/planner", icon: "🍽️", pro: true, title: "Day meal planner", body: "A full day of Indian meals that fits your carb goal and diet, with every number worked out from the food table." },
   { href: "/app/eating-out", icon: "🍛", title: "Eating out", body: "Restaurant and delivery dishes compared, with simple swaps and a side-by-side dish comparison." },

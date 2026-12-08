@@ -39,3 +39,40 @@ export async function callModel(opts: {
     return null;
   }
 }
+
+// ---- Multi-step tool use (for the Saathi agent). The model may call several tools over several turns.
+export type ChatMessage = Record<string, unknown>;
+export type ToolCall = { id: string; function: { name: string; arguments: string } };
+export type AgentReply = { raw: ChatMessage; content: string | null; toolCalls: ToolCall[] };
+
+export async function callModelTools(opts: {
+  messages: ChatMessage[];
+  tools: { name: string; description: string; parameters: unknown }[];
+  toolChoice: "required" | { name: string };
+  timeoutMs?: number;
+}): Promise<AgentReply | null> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 20000),
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1500,
+        messages: opts.messages,
+        tools: opts.tools.map((t) => ({ type: "function", function: t })),
+        tool_choice: opts.toolChoice === "required" ? "required" : { type: "function", function: { name: opts.toolChoice.name } },
+        provider: { only: ["google-vertex", "google-ai-studio"], allow_fallbacks: false },
+      }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const msg = data?.choices?.[0]?.message;
+    if (!msg) return null;
+    return { raw: msg, content: typeof msg.content === "string" ? msg.content : null, toolCalls: Array.isArray(msg.tool_calls) ? msg.tool_calls : [] };
+  } catch {
+    return null;
+  }
+}

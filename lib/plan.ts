@@ -18,9 +18,10 @@ export type Feature =
   | "report" // educator report
   | "share" // WhatsApp share
   | "csvImport" // CSV glucose import
-  | "sync"; // cloud copy across devices
+  | "sync" // cloud copy across devices
+  | "agent"; // Saathi Agent (autonomous, tool-using)
 
-export const PRO_FEATURES: Feature[] = ["photo", "aiRecipe", "personalResponse", "progress30", "dishRanking", "walkEffect", "gmi", "aiSummary", "planner", "report", "share", "csvImport", "sync"];
+export const PRO_FEATURES: Feature[] = ["photo", "aiRecipe", "personalResponse", "progress30", "dishRanking", "walkEffect", "gmi", "aiSummary", "planner", "report", "share", "csvImport", "sync", "agent"];
 
 export const FEATURE_LABEL: Record<Feature, string> = {
   photo: "Photo logging",
@@ -36,23 +37,24 @@ export const FEATURE_LABEL: Record<Feature, string> = {
   share: "WhatsApp sharing",
   csvImport: "CSV glucose import",
   sync: "Cloud sync across devices",
+  agent: "Saathi Agent",
 };
 
 export function can(tier: Tier, feature: Feature): boolean {
   return tier !== "free" || !PRO_FEATURES.includes(feature);
 }
 
-export type UsageKind = "parse" | "photo" | "recipe" | "insights" | "plan";
+export type UsageKind = "parse" | "photo" | "recipe" | "insights" | "plan" | "agent";
 
 // Daily caps on AI requests (the parts that cost money).
 export const DAILY_LIMITS: Record<Tier, Record<UsageKind, number>> = {
-  free: { parse: 8, photo: 0, recipe: 0, insights: 0, plan: 0 },
-  trial: { parse: 60, photo: 20, recipe: 20, insights: 10, plan: 10 },
-  pro: { parse: 60, photo: 20, recipe: 20, insights: 10, plan: 10 },
+  free: { parse: 8, photo: 0, recipe: 0, insights: 0, plan: 0, agent: 0 },
+  trial: { parse: 60, photo: 20, recipe: 20, insights: 10, plan: 10, agent: 10 },
+  pro: { parse: 60, photo: 20, recipe: 20, insights: 10, plan: 10, agent: 10 },
 };
 
 // Which Pro feature each AI route belongs to (null = available on Free, within the daily cap).
-export const ROUTE_FEATURE: Record<UsageKind, Feature | null> = { parse: null, photo: "photo", recipe: "aiRecipe", insights: "aiSummary", plan: "planner" };
+export const ROUTE_FEATURE: Record<UsageKind, Feature | null> = { parse: null, photo: "photo", recipe: "aiRecipe", insights: "aiSummary", plan: "planner", agent: "agent" };
 
 export type PlanStatus = {
   tier: Tier;
